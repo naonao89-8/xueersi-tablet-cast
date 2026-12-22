@@ -1,13 +1,99 @@
-# 学而思学习机（TALIH-PD1）Windows 投屏工具
+# 学而思学习机一代（TALIH-PD1）有线投屏工具（Windows）
 
 > **非官方、免费开源、仅供学习交流。** 本项目与学而思 / 好未来及其关联公司**没有任何关联**，也**未获得其授权或认可**。
-> 仓库内不包含任何学而思 App、固件、驱动、课程内容或破解工具，只提供基于 Android 官方 USB 调试（ADB）与开源项目 [scrcpy](https://github.com/Genymobile/scrcpy) 的 Windows 启动、省电和自检脚本。
+> 仓库内不包含任何学而思 App、固件、驱动、课程内容或破解工具，只提供基于 Android 官方 USB 调试（ADB）与开源项目 [scrcpy](https://github.com/Genymobile/scrcpy) 的 Windows 一键部署、启动、省电和自检脚本。
 
-用一台 Windows 电脑，把一代学而思学习机（`TALIH-PD1`，Android 11）投到电脑大屏上上课、用鼠标反向操作，并解决几个常见痛点：平板闲置自动关背光省电、摸平板自动点亮、投屏没声音、画面比例不顺手、系统升级后不知道哪坏了。
+## 这个项目主要解决什么问题？
+
+**主要面向学而思学习机一代（`TALIH-PD1`，Android 11），用一根 USB 数据线把学习机屏幕有线投到 Windows 电脑上**，然后用电脑鼠标反控学习机，适合在电脑大屏上陪孩子上课、看课程。
+
+- ✅ **一根能传数据的 USB 线直连电脑即可**，无需额外硬件
+- ✅ **不需要购买投屏器、同屏器、采集卡、HDMI 采集盒等任何设备**
+- ✅ **不需要购买或安装任何付费投屏软件**，只用到免费开源的 scrcpy
+- ✅ 不用 Root、不用刷机、不在平板上安装任何 App，不改动学习机原有系统
+- ✅ **一键自动部署**：下载官方 scrcpy、解压、复制脚本、创建桌面快捷方式、自检全部自动完成
+- ✅ **通用**：不绑定个人账号、设备序列号或电脑路径；任意 Windows 10/11 电脑、任意盘符/中文文件夹都能用
+
+> ⚠️ **重要：本仓库只有脚本，不是打开就能直接运行的 exe。使用前必须完成两件事：**
+> 1. **在学而思学习机上打开「USB 调试（ADB）」并授权电脑**（学习机默认关闭，电脑端脚本无法代为打开，这是 Android 的安全机制）；
+> 2. **运行一键部署脚本**（它会自动下载官方 scrcpy 并把本仓库脚本装好）。
+>
+> 完成这两件事后，双击桌面快捷方式即可投屏，不需要再做任何调试。
+
+## 使用前必须先在平板上打开 USB 调试（ADB）
+
+学习机默认关闭了 ADB（USB 调试），**不开这个，电脑端任何脚本都连不上，会提示「没有检测到设备」**。首次使用按下面步骤操作一次（之后一般不用重复）：
+
+1. 打开学习机 **设置** → 找到 **关于设备 / 关于平板 / 关于学习机**（不同系统版本菜单名称略有差异）；
+2. 连续点击 **版本号** 7 次，直到提示「您已处于开发者模式」；
+3. 返回设置，进入新出现的 **开发者选项** → 打开 **USB 调试**（部分版本还需要打开「USB 安装」或「允许调试」）；
+4. 用能传数据的 USB 线把学习机连到电脑，学习机屏幕弹出 **「是否允许 USB 调试？」** 时，勾选 **「一律允许」** 并点 **允许**；
+5. 以后换电脑/换 USB 口如果再弹窗，同样勾「一律允许」。
+
+> 如果没有弹出授权窗口：拔插一次数据线、换一个直接焊在机身上的 USB 口，或运行 `self-check.bat` 看提示。
+
+## 快速开始
+
+### 方式 A：一键自动部署（推荐）
+
+1. **下载仓库**：点 GitHub 页面右上角 `Code` → `Download ZIP`，解压到任意文件夹（或 `git clone`）。
+2. **运行一键部署**：双击 `scripts\setup.bat`；或者在仓库根目录打开 PowerShell / cmd 执行：
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
+   ```
+
+   脚本会自动完成以下全部步骤：
+   - 从 GitHub 官方 Release 下载 scrcpy Windows x64（默认 v5.1，约 11 MB），并校验 `scrcpy.exe`、`adb.exe`、`scrcpy-server` 是否齐全；
+   - 解压安装到 `%USERPROFILE%\XueersiCast`（可用 `-TargetDir` 改位置）；
+   - 把本仓库 `scripts\` 里的脚本复制进安装目录；
+   - 创建两个桌面快捷方式：**学而思投屏（原比例）**、**学而思投屏（16比9满框）**；
+   - 启动 `adb`、运行 `self-check.ps1` 自检，并告诉你当前是否已检测到已授权的学习机。
+3. **完成平板授权**（只需一次）：按上一节在平板上打开 USB 调试并点「一律允许」。如果之前已经开过并授权过这台电脑，直接跳过。
+4. **开始投屏**：双击桌面 **「学而思投屏（原比例）」** 即可。
+
+> 如果电脑访问 GitHub 下载失败：用浏览器手动下载官方 `scrcpy-win64-v5.1.zip`（<https://github.com/Genymobile/scrcpy/releases>），然后在仓库根目录执行：
+>
+> ```powershell
+> powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -ScrcpyZip "C:\你的下载目录\scrcpy-win64-v5.1.zip"
+> ```
+>
+> 也可以把 `scrcpy-win64-*.zip` 直接放到仓库根目录，再双击 `scripts\setup.bat`，脚本会自动发现它，无需联网。
+>
+> 如果双击 bat 时 Windows 弹出「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」即可（脚本是纯文本，可先用记事本打开查看）。
+
+### 方式 B：手动部署（备用，5 步）
+
+不想跑自动脚本的话，也可以手动完成：
+
+1. 从官方 Release 下载 Windows x64 压缩包并解压（例如 `D:\XueersiCast`）：<https://github.com/Genymobile/scrcpy/releases>（本项目在 scrcpy **v5.1** 上验证）；
+2. 把本仓库 `scripts\` 里的运行文件复制到该文件夹（与 `scrcpy.exe` 同级），至少需要：
+   `start-original.bat`、`start-16by9.bat`、`power-helper.ps1`、`self-check.bat`、`self-check.ps1`；
+3. 平板上打开 USB 调试（见上一节），用数据线直连电脑并勾选「一律允许」；
+4. 双击 `start-original.bat`（原比例）或 `start-16by9.bat`（16:9 满框）；
+5. 出问题双击 `self-check.bat`，按 `[异常]` 下面的箭头提示处理。
+
+> Windows 10/11 自带 Windows PowerShell 5.1，无需安装 Python、Node.js 或任何运行库。
+
+## 给 AI Agent 的部署说明
+
+仓库根目录提供了 [`AGENTS.md`](AGENTS.md)。别人把仓库链接丢给自己的 AI Agent、并说「帮我部署这个投屏工具」时，Agent 按 `AGENTS.md` 执行一句命令即可完成安装（下载官方 scrcpy → 复制脚本 → 建快捷方式 → 自检），**不需要再自己调试脚本**。
+
+唯一不能由电脑端自动完成的是**平板上的 USB 调试授权**（Android 安全限制）；Agent 只需要提醒用户在平板上点一次「允许」，之后就能直接用。
+
+## 通用性说明（为什么别人下载也能用）
+
+- **面向所有一代学而思学习机（TALIH-PD1）**，不绑定任何个人账号、设备序列号或电脑路径；
+- 所有脚本都用**相对路径**（`%~dp0` / `$PSScriptRoot`）定位自身目录，放哪个盘、文件夹名带中文或空格都能正常运行；
+- 安装目录、压缩包位置都可以用参数指定；默认安装到当前用户的 `%USERPROFILE%\XueersiCast`，不要求管理员权限；
+- 不要求安装 Python、Node.js 等环境，只用 Windows 10/11 自带的命令提示符和 Windows PowerShell 5.1；
+- 唯一需要另外准备的是**官方 scrcpy Windows x64 包**（免费开源，内含 `adb.exe`、`scrcpy.exe`、`scrcpy-server`），一键部署脚本会自动下载并校验；
+- 原比例模式自适应设备分辨率；16:9 满框模式的 `2176×1224` 是按 TALIH-PD1 写的，其他型号需自行修改这一个数字；
+- 部署完成后会自动运行 `self-check.bat`，逐项检查并给出中文提示（少 scrcpy、没开 USB 调试、没授权、被其他投屏软件占用端口等都会明确告诉你）。
 
 ## 功能
 
-- **投屏 + 鼠标反控**：基于 scrcpy，鼠标左键点击/拖动、滚轮滑动、右键返回、中键主页，`Alt + F` 全屏。
+- **有线投屏 + 鼠标反控**：一根数据线通过 scrcpy 投屏，鼠标左键点击/拖动、滚轮滑动、右键返回、中键主页，`Alt + F` 全屏。
 - **两种显示比例**：
   - 原比例（默认）：零裁切、零变形，全屏左右留黑边；
   - 16:9 满框：临时把平板逻辑分辨率改为 `2176×1224`，电脑端正好 16:9 无黑边；平板首页略挤，课程页/播放页不受影响。
@@ -17,7 +103,7 @@
   - `Ctrl + Alt + ↑ / ↓` → 调整**电脑屏幕**亮度 ±10（WMI）；
   - scrcpy 窗口关闭约 6 秒后自动退出，不留后台。
 - **一键自检**（`self-check.bat`）：升级系统 / 换线 / 换电脑后跑一遍，逐项检查 ADB 连接、分辨率、亮度权限、触摸事件、媒体音量、scrcpy 文件、抢端口软件等，并给出修复提示。
-- **完全本地**：不联网、不上传任何数据、不安装任何程序，删掉文件夹即卸载。
+- **完全本地**：部署完成后所有脚本不联网、不上传任何数据、不安装任何程序，删掉文件夹即卸载。
 
 ## 适用设备
 
@@ -27,32 +113,10 @@
 | 系统 | Android 11（SDK 30） |
 | 物理分辨率 | 竖屏 1600×2176，横屏 2176×1600，density 320 |
 | 电脑 | Windows 10 / 11，建议 1920×1080 及以上 |
-| 依赖 | [scrcpy](https://github.com/Genymobile/scrcpy/releases)（Windows x64 包，自带 `adb.exe` / `scrcpy-server`） |
+| 连接 | USB 数据线直连（有线投屏，非无线；需先在平板打开 USB 调试） |
+| 依赖 | [scrcpy](https://github.com/Genymobile/scrcpy/releases)（官方 Windows x64 包，自带 `adb.exe` / `scrcpy-server`） |
 
-> 其他型号的安卓学习机/平板理论上也能用，但 `2176×1224` 等分辨率参数是按 `TALIH-PD1` 写的，需要按自己设备的长边自行修改。
-
-## 快速开始
-
-1. **连接平板**
-   - 平板：设置 → 关于设备 → 连点“版本号” 7 次打开开发者选项 → 打开 **USB 调试**；
-   - 用能传数据的 USB 线**直连电脑主板 USB 口**（尽量别用扩展坞/集线器）；
-   - 平板弹出“是否允许 USB 调试”时勾选**一律允许**并点允许。
-2. **准备 scrcpy**
-   - 从官方 Release 下载 Windows x64 压缩包并解压到一个文件夹（例如 `D:\XueersiCast`）：
-     <https://github.com/Genymobile/scrcpy/releases>（本项目在 scrcpy **v5.1** 上验证）；
-   - 解压后该文件夹里应有 `scrcpy.exe`、`adb.exe`、`scrcpy-server` 等文件。
-3. **放入本仓库脚本**
-   - 把本仓库 `scripts/` 里的 **5 个文件**全部复制到 scrcpy 文件夹（与 `scrcpy.exe` 同级）：
-     `start-original.bat`、`start-16by9.bat`、`power-helper.ps1`、`self-check.bat`、`self-check.ps1`。
-4. **开始上课**
-   - 双击 `start-original.bat`：默认原比例投屏 + 自动启动省电助手；
-   - 想铺满 16:9：双击 `start-16by9.bat`；回到原比例：再双击 `start-original.bat` 即可；
-   - 想放到桌面：右键 bat → 发送到 → 桌面快捷方式。
-5. **出问题先自检**
-   - 双击 `self-check.bat`，按 `[异常]` 下面的箭头提示处理。
-
-> Windows 10/11 自带 Windows PowerShell 5.1，无需额外安装任何运行库。
-> 如果浏览器下载的脚本被系统标记，可在文件属性里点“解除锁定”，或用记事本打开确认内容后使用。
+> 其他型号的安卓学习机/平板理论上也能用，但 16:9 的 `2176×1224` 分辨率参数是按 `TALIH-PD1` 写的，需要按自己设备的长边自行修改；原比例模式自适应分辨率。
 
 ## 两种比例怎么选
 
@@ -79,14 +143,17 @@ adb.exe shell wm density reset
 | 滚轮 | 上下滑动 |
 | `Alt + F` | scrcpy 窗口全屏 |
 | `Ctrl + Alt + ↑ / ↓` | 调**电脑屏幕**亮度 ±10 |
-| `Ctrl + Alt + F` 等 | scrcpy 自带快捷键（可在窗口里按 `Alt + F1` 查看帮助） |
+| `Alt + F1` | 在 scrcpy 窗口内查看全部快捷键 |
 
 省电逻辑：闲置 60 秒平板背光变为 0（很暗但投屏正常），摸一下平板屏幕立刻恢复到亮度 60；点投屏窗口不算触摸。
 
 ## 文件说明
 
 ```
+AGENTS.md               给 AI Agent 的部署/维护说明（让 Agent 一句话完成安装）
 scripts/
+├─ setup.bat            双击一键部署（下载官方 scrcpy → 安装 → 建桌面快捷方式 → 自检）
+├─ setup.ps1            一键部署脚本主体
 ├─ start-original.bat   原比例启动：wm size reset → 启动 scrcpy → 启动 power-helper.ps1
 ├─ start-16by9.bat      16:9 启动：wm size 2176x1224 → 启动 scrcpy → 启动 power-helper.ps1
 ├─ power-helper.ps1     省电助手：闲置关背光、摸平板点亮、电脑亮度快捷键、随窗口退出
@@ -102,28 +169,32 @@ docs/
 
 | 现象 | 处理 |
 |---|---|
-| 双击 bat 没反应 | 确认 5 个文件都解压到了 scrcpy 目录（与 `adb.exe` 同级）；检查安全软件是否拦截；自己改过 bat 的请改回 GBK 编码 |
-| 提示找不到 `adb.exe` | 还没把 scrcpy zip 解压出来，或者没把本仓库 `scripts` 里的文件复制进 scrcpy 目录 |
+| 是不是要先在学习机上开 ADB/USB 调试？ | **是的，必须**。设置 → 关于设备 → 连点版本号 7 次 → 开发者选项 → 打开 USB 调试；插线后在平板弹窗勾「一律允许」。不开的话电脑端连不上 |
+| 下载了仓库为什么不能直接运行？ | 本仓库只是脚本，不含 scrcpy 可执行文件和学而思 App；双击 `scripts\setup.bat` 会自动下载官方 scrcpy 并安装好 |
+| 要不要买投屏器/同屏器/投屏软件？ | **不用**。只要一根能传数据的 USB 线，免费开源的 scrcpy 已够用，不需要任何额外硬件或付费软件 |
+| 双击 bat 没反应 | 确认是完整解压后的仓库，且 `scripts` 内有全部文件；检查安全软件是否拦截；自己改过 bat 的请改回纯 ASCII 或 GBK 编码 |
+| 提示找不到 `adb.exe` | 还没部署：先运行 `scripts\setup.bat`；或手动把本仓库脚本复制进 scrcpy 目录 |
+| 部署时下载 scrcpy 失败 | 浏览器手动下载官方 `scrcpy-win64-v5.1.zip`，再运行 `setup.ps1 -ScrcpyZip "zip完整路径"`；或把 zip 放到仓库根目录后重跑 `scripts\setup.bat` |
 | `adb devices` 显示 `offline` | 拔插数据线；退出傲软投屏/手机助手等可能抢 5037 端口的软件；`adb kill-server` 后重试；换直接插机身的 USB 口 |
 | 显示 `unauthorized` | 平板弹窗勾“一律允许”；没弹窗就拔插一次或用 `self-check.bat` 看提示 |
 | 没有声音 / 声音小 | 自检脚本会把媒体音量拉到 15/15；也可手动执行 `adb.exe shell cmd media_session volume --stream 3 --set 15`，再检查 Windows 音量合成器里 scrcpy 的滑块 |
 | 平板画面黑了 | 闲置超过 60 秒进入省电，摸一下平板屏幕即可；不要在平板上按电源键真休眠（电脑端会一起黑） |
 | 左右有黑边 | 原比例模式的正常现象，要铺满用 `start-16by9.bat` |
 | 摸平板不亮 | 运行 `self-check.bat` 看“触摸事件”一项；重新拔插确认授权 |
-| 16:9 模式平板很挤 | 正常，只影响首页；切回 `start-original.bat` 即恢复 |
+| 16:9 模式平板很挤 | 正常，只影响首页；切回 `start-original.bat` 或桌面「原比例」快捷方式即恢复 |
 | 升级系统后连不上 | 先跑 `self-check.bat`；大版本升级可能重置开发者选项，重新打开 USB 调试并授权 |
 
 更多排障和命令见 [`docs/技术档案.md`](docs/技术档案.md)。
 
 ## 隐私
 
-- 所有脚本只在你自己的电脑和平板之间通过 USB 通信，不联网、不采集、不上传任何信息；
+- 所有脚本只在你自己的电脑和平板之间通过 USB 通信；部署完成后不联网、不采集、不上传任何信息（`setup.ps1` 仅在部署时从 GitHub 官方地址下载 scrcpy）；
 - 不读写你的账号、不包含统计/遥测代码。
 
 ## 版权、商标与免责声明（请先阅读）
 
 1. **非官方项目**：本项目为第三方开源工具，与学而思、好未来及其关联公司**无任何关联、合作或授权关系**；“学而思”等名称与商标归其权利人所有，本项目仅在说明“适用设备”时作指示性使用。
-2. **不包含、不分发侵权内容**：本仓库不包含任何学而思的 App（APK）、系统固件、驱动程序、课程视频、教材、LOGO 或其它受版权/商标保护的素材；也不包含 scrcpy 可执行文件（请从官方 Release 自行下载）。
+2. **不包含、不分发侵权内容**：本仓库不包含任何学而思的 App（APK）、系统固件、驱动程序、课程视频、教材、LOGO 或其它受版权/商标保护的素材；也不包含 scrcpy 可执行文件（部署时从官方 GitHub Release 下载或由用户自行提供）。
 3. **无破解功能**：本项目不提供 Root、刷机、解锁、破解、绕过 DRM/付费/家长控制等功能；所用命令均为 Android 标准 `adb` 调试接口与开源 scrcpy 的公开参数。
 4. **使用范围**：仅供个人学习研究、辅助自己合法拥有的设备投屏使用；请遵守设备厂商用户协议、软件许可及当地法律法规。请勿用于商业售卖、二次打包收费或任何侵权用途。
 5. **无担保**：脚本按“现状”提供，不保证在所有设备、系统版本上都能工作；因使用或无法使用本工具造成的任何直接或间接损失，由使用者自行承担。
@@ -132,7 +203,7 @@ docs/
 
 | 组件 | 作者 / 来源 | 许可证 | 是否随仓库分发 |
 |---|---|---|---|
-| scrcpy | Genymobile / Romain Vimont | Apache-2.0 | 否，请从官方 Release 下载 |
+| scrcpy | Genymobile / Romain Vimont | Apache-2.0 | 否，部署时从官方 Release 下载 |
 | Android SDK Platform-Tools（adb） | Google | Apache-2.0 | 否，使用 scrcpy 官方包内自带的版本 |
 
 详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
