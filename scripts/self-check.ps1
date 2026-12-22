@@ -5,6 +5,8 @@
   说明：本项目为非官方工具，与学而思 / 好未来无关；仅使用 Android 标准 ADB 调试与开源 scrcpy。
 #>
 
+param([switch]$NoPause)
+
 $ErrorActionPreference = 'Continue'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 
@@ -42,7 +44,7 @@ if (Test-Path $adb) {
 if (-not (Test-Path $adb)) {
   Write-Host ""
   Write-Host "缺少 adb，后续检查跳过。" -ForegroundColor Red
-  Read-Host "按回车退出"
+  if (-not $NoPause) { Read-Host "按回车退出" }
   exit 1
 }
 
@@ -65,7 +67,7 @@ switch ($state) {
 if ($state -ne 'device') {
   Write-Host ""
   Write-Host ("结果：通过 $script:ok  注意 $script:warn  异常 $script:fail") -ForegroundColor Cyan
-  Read-Host "按回车退出"
+  if (-not $NoPause) { Read-Host "按回车退出" }
   exit 1
 }
 
@@ -176,4 +178,4 @@ if ($script:fail -gt 0) {
   Write-Host "全部通过，可以直接双击 start-original.bat（或桌面快捷方式）开始上课。" -ForegroundColor Green
 }
 Write-Host ""
-Read-Host "按回车退出"
+if (-not $NoPause) { Read-Host "按回车退出" }
